@@ -1,0 +1,26 @@
+
+PROJECT: Detecting Signs of Depression and Anxiety
+in Social Media Text Using Transformer Models
+
+MODEL: Fine-tuned DistilBERT
+
+TEST DATASET: 20 synthetic examples
+
+DEPRESSION RESULTS
+Accuracy: 85.00%
+Precision: 81.82%
+Recall: 90.00%
+F1-score: 85.71%
+
+ANXIETY RESULTS
+Accuracy: 95.00%
+Precision: 90.91%
+Recall: 100.00%
+F1-score: 95.24%
+
+EXACT-MATCH ACCURACY: 80.00%
+
+EVALUATION NOTE:
+The results are preliminary and were obtained
+using a small, synthetic dataset. They do not
+establish clinical validity or real-world performance.

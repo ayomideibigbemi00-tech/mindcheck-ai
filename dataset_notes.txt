@@ -1,0 +1,107 @@
+PROJECT DATASET NOTES
+
+Dataset name: ANGST
+
+Research paper:
+Still Not Quite There!
+Evaluating Large Language Models for
+Comorbid Mental Health Diagnosis.
+
+Authors: Hengle et al.
+Publication year: 2024
+
+Dataset size:
+2,876 expert-annotated posts.
+
+Annotation:
+Three expert psychologists.
+
+Classification categories:
+1. Depression only
+2. Anxiety only
+3. Both
+4. Neither
+
+Dataset format:
+CSV
+
+Access status:
+Awaiting teacher-supervised access approval.
+
+Project purpose:
+Academic machine-learning research.
+
+Important limitation:
+Dataset annotations are research labels,
+not clinical diagnoses.
+
+==================================================
+NEW SECTION: SYNTHETIC DATASET
+==================================================
+
+Dataset filename: my_mental_health_dataset.csv
+
+Dataset type: Synthetic (fictional) text dataset.
+
+Purpose:
+Created to develop and test the project's multi-label
+text classification pipeline while access to the ANGST
+dataset is still pending.
+
+Total records: 100
+
+Columns:
+- id
+- text
+- depression
+- anxiety
+- source
+
+Label combinations:
+- Depression=0, Anxiety=0: 25
+- Depression=0, Anxiety=1: 25
+- Depression=1, Anxiety=0: 25
+- Depression=1, Anxiety=1: 25
+
+Data creation:
+The fictional examples were drafted with AI assistance
+and assigned labels according to their intended language
+patterns.
+
+Quality checks:
+- 100 records found.
+- No missing text entries.
+- No exact duplicate texts.
+- No invalid binary labels.
+- All source values correctly identified as synthetic.
+
+Limitations:
+The dataset contains no real participant posts or
+clinically verified labels. It is intended for an
+academic prototype, not diagnosis or clinical use.
+Performance on this dataset cannot establish
+real-world detection ability.
+
+==================================================
+END OF SYNTHETIC DATASET SECTION
+==================================================
+
+11. TEXT DIVERSITY ANALYSIS
+
+A basic vocabulary analysis was conducted on the
+100 synthetic text examples.
+
+Results:
+- Total sentences: 100
+- Total words: 1,088
+- Unique words: 326
+- Vocabulary diversity: 29.96%
+
+The analysis identified frequently repeated words,
+including "I", "my", "about", and "to".
+
+This suggests that further variation in sentence
+structure and writing style may be useful.
+
+The vocabulary diversity score is descriptive and
+does not establish linguistic realism or label quality.

@@ -1,0 +1,21 @@
+id,text,depression,anxiety,source
+89,I helped organise materials for our school presentation.,0,0,synthetic
+18,I completed my assignment and felt satisfied with the result.,0,0,synthetic
+99,I spent the evening reading an interesting story.,0,0,synthetic
+20,Today I tried a new recipe and enjoyed making it.,0,0,synthetic
+100,I completed a small creative project in my free time.,0,0,synthetic
+55,I keep replaying conversations to check whether I said something wrong.,0,1,synthetic
+42,I worry about what people might think when I share my opinions.,0,1,synthetic
+10,I keep imagining different things that could go wrong.,0,1,synthetic
+59,I keep planning for problems that may never happen.,0,1,synthetic
+46,"Even during free time, I keep thinking about unfinished responsibilities.",0,1,synthetic
+23,"Even after completing my tasks, I rarely feel satisfied.",1,0,synthetic
+2,"These days, I don't feel as interested in my usual hobbies.",1,0,synthetic
+3,"I've been feeling low lately, even when nothing particular happens.",1,0,synthetic
+22,I have not felt interested in my favourite activities recently.,1,0,synthetic
+34,I have been feeling disconnected from activities I usually enjoy.,1,0,synthetic
+74,"Activities that once made me happy feel less enjoyable, and I worry constantly.",1,1,synthetic
+63,"I have little motivation lately, while my thoughts are filled with worries.",1,1,synthetic
+73,I feel unmotivated and find it difficult to stop thinking about possible setbacks.,1,1,synthetic
+61,I have lost interest in my hobbies and keep worrying about school.,1,1,synthetic
+13,"Things haven't felt enjoyable recently, and I worry about almost everything.",1,1,synthetic

@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindCheck AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='40' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%232DD4BF'/%3E%3Cstop offset='100%25' stop-color='%236366F1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='12' fill='url(%23g)'/%3E%3Cpath d='M9 21.5H13.5L16.5 14L20.5 26L23.8 18.5L26 21.5H31' fill='none' stroke='%23FFF' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-main: #212121;
+      --bg-sidebar: #171717;
+      --bg-surface: #2f2f2f;
+      --bg-hover: #2a2a2a;
+      --text-primary: #ececec;
+      --text-secondary: #9b9b9b;
+      --border: #383838;
+      --accent: #ffffff;
+      --accent-text: #171717;
+      --danger: #ef4444;
+      --success: #4ade80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ================= AUTH SCREEN ================= */
+    #authView {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+    }
+    .auth-logo { font-size: 24px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; justify-content: center; }
+    .brand-mark svg { width: 32px; height: 32px; flex-shrink: 0; }
+    .topbar-brand { display: flex; align-items: center; gap: 9px; }
+    .topbar-brand svg { width: 24px; height: 24px; flex-shrink: 0; }
+    .auth-sub { font-size: 14px; color: var(--text-secondary); text-align: center; margin-bottom: 24px; }
+    .auth-tabs {
+      display: flex;
+      background: var(--bg-main);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .auth-tab.active { background: var(--bg-surface); color: var(--text-primary); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: #6b7280; }
+
+    .password-wrap { position: relative; display: flex; align-items: center; }
+    .password-wrap input { padding-right: 42px; }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .eye-btn:hover { color: var(--text-primary); }
+    .eye-btn svg { width: 18px; height: 18px; }
+
+    .link-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
+    .text-link {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .text-link:hover { color: var(--text-primary); }
+
+    .auth-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .auth-btn:hover { opacity: 0.92; }
+    .auth-msg { font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; line-height: 1.4; }
+    .auth-msg.error { color: #fca5a5; }
+    .auth-msg.success { color: var(--success); }
+
+    .dev-code-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px dashed #6b7280;
+      text-align: center;
+      font-size: 13px;
+      display: none;
+    }
+    .dev-code-box strong { font-size: 18px; letter-spacing: 3px; display: block; margin-top: 4px; color: #fff; }
+
+    /* ================= CHAT APP LAYOUT ================= */
+    #appView { display: none; height: 100vh; width: 100vw; }
+    #appView.active { display: flex; }
+
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      border-right: 1px solid #262626;
+      transition: transform 0.2s ease;
+    }
+    .new-chat-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .new-chat-btn:hover { background: var(--bg-hover); }
+
+    .history-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      padding: 0 8px 8px;
+    }
+    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-primary);
+      gap: 8px;
+    }
+    .history-item:hover, .history-item.active { background: var(--bg-hover); }
+    .history-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      opacity: 0;
+      padding: 2px 4px;
+    }
+    .history-item:hover .del-btn { opacity: 1; }
+    .del-btn:hover { color: var(--danger); }
+
+    .sidebar-footer {
+      border-top: 1px solid #262626;
+      padding-top: 12px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-info { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .logout-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+    .main { flex: 1; display: flex; flex-direction: column; height: 100vh; position: relative; }
+    .topbar { height: 54px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn { display: none; background: transparent; border: none; color: var(--text-primary); font-size: 20px; cursor: pointer; }
+    .model-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 20px 16px 32px; }
+    .chat-container { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .empty-state { text-align: center; margin-top: 20vh; }
+    .empty-state h2 { font-size: 28px; font-weight: 600; margin-bottom: 10px; }
+    .empty-state p { color: var(--text-secondary); font-size: 15px; }
+
+    .msg-row { display: flex; width: 100%; }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.assistant { justify-content: flex-start; gap: 14px; align-items: flex-start; }
+
+    .bot-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .bot-avatar svg { width: 30px; height: 30px; display: block; }
+
+    .msg-bubble { font-size: 15px; line-height: 1.65; white-space: pre-wrap; word-wrap: break-word; }
+    .msg-row.user .msg-bubble { background: var(--bg-surface); padding: 12px 18px; border-radius: 22px; max-width: 78%; }
+    .msg-row.assistant .msg-bubble { background: transparent; padding: 2px 0; max-width: 100%; }
+
+    .composer-wrap { padding: 10px 16px 18px; }
+    .voice-status {
+      max-width: 760px;
+      margin: 0 auto 6px;
+      font-size: 12px;
+      color: #f87171;
+      padding-left: 14px;
+      min-height: 16px;
+    }
+    .composer {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid #3f3f3f;
+      border-radius: 26px;
+      padding: 8px 12px 8px 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .composer textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      resize: none;
+      max-height: 160px;
+      padding: 6px 0;
+      outline: none;
+    }
+    .composer textarea::placeholder { color: var(--text-secondary); }
+
+    .circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    #micBtn { background: transparent; color: var(--text-secondary); }
+    #micBtn:hover { background: #3f3f3f; color: var(--text-primary); }
+    #micBtn.recording { background: var(--danger); color: white; animation: pulse 1.2s infinite; }
+    #micBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #sendBtn { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+    #sendBtn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .footer-note { text-align: center; font-size: 11px; color: var(--text-secondary); margin-top: 8px; }
+
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div id="authView">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="brand-mark">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="mcGradAuth" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#6366F1"/></linearGradient></defs>
+            <rect width="40" height="40" rx="12" fill="url(#mcGradAuth)"/>
+            <path d="M9 21.5H13.5L16.5 14L20.5 26L23.8 18.5L26 21.5H31" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="31" cy="11.5" r="2.2" fill="#FFFFFF" fill-opacity="0.9"/>
+          </svg>
+          <span>MindCheck AI</span>
+        </span>
+      </div>
+      <div class="auth-sub" id="authSub">Your private space to talk things through</div>
+
+      <!-- Login / Signup Section -->
+      <div id="loginSignupSection">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" type="button">Log in</button>
+          <button class="auth-tab" id="tabSignup" type="button">Sign up</button>
+        </div>
+
+        <form id="authForm">
+          <div class="field" id="nameField" style="display:none;">
+            <label for="authName">Name</label>
+            <input type="text" id="authName" placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label for="authEmail">Email</label>
+            <input type="email" id="authEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="authPassword">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="authPassword" placeholder="At least 6 characters" required />
+              <button type="button" class="eye-btn" data-target="authPassword" aria-label="Toggle password visibility"></button>
+            </div>
+          </div>
+          <div class="link-row" id="forgotLinkRow">
+            <button type="button" class="text-link" id="openForgotBtn">Forgot password?</button>
+          </div>
+          <button type="submit" class="auth-btn" id="authSubmitBtn">Log in</button>
+          <div class="auth-msg error" id="authMsg"></div>
+        </form>
+      </div>
+
+      <!-- Forgot / Reset Password Section -->
+      <div id="forgotSection" style="display:none;">
+        <form id="requestCodeForm">
+          <div class="field">
+            <label for="resetEmail">Account Email</label>
+            <input type="email" id="resetEmail" placeholder="you@example.com" required />
+          </div>
+          <button type="submit" class="auth-btn">Send reset code</button>
+        </form>
+
+        <div class="dev-code-box" id="devCodeBox">
+          Your 6-digit reset code:
+          <strong id="devCodeVal"></strong>
+        </div>
+
+        <form id="confirmResetForm" style="display:none; margin-top: 16px;">
+          <div class="field">
+            <label for="resetCode">6-Digit Reset Code</label>
+            <input type="text" id="resetCode" placeholder="123456" maxlength="6" required />
+          </div>
+          <div class="field">
+            <label for="resetNewPassword">New Password</label>
+            <div class="password-wrap">
+              <input type="password" id="resetNewPassword" placeholder="At least 6 characters" required />
+              <button type="button" class="eye-btn" data-target="resetNewPassword" aria-label="Toggle password visibility"></button>
+            </div>
+          </div>
+          <button type="submit" class="auth-btn">Update password</button>
+        </form>
+
+        <div class="auth-msg" id="resetMsg"></div>
+        <div style="text-align:center; margin-top: 14px;">
+          <button type="button" class="text-link" id="backToLoginBtn">← Back to Log in</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appView">
+    <aside class="sidebar" id="sidebar">
+      <button class="new-chat-btn" id="newChatBtn">＋ New chat</button>
+      <div class="history-label">Chat History</div>
+      <div class="history-list" id="historyList"></div>
+
+      <div class="sidebar-footer">
+        <span class="user-info" id="userNameDisplay">User</span>
+        <button class="logout-btn" id="logoutBtn">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn">☰</button>
+          <span class="topbar-brand">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="mcGradTop" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#6366F1"/></linearGradient></defs>
+              <rect width="40" height="40" rx="12" fill="url(#mcGradTop)"/>
+              <path d="M9 21.5H13.5L16.5 14L20.5 26L23.8 18.5L26 21.5H31" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="31" cy="11.5" r="2.2" fill="#FFFFFF" fill-opacity="0.9"/>
+            </svg>
+            <span class="model-title">MindCheck AI</span>
+          </span>
+        </div>
+      </header>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-container" id="chatContainer"></div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="voice-status" id="voiceStatus"></div>
+        <div class="composer">
+          <textarea id="msgInput" rows="1" placeholder="Message MindCheck AI..."></textarea>
+          <button class="circle-btn" id="micBtn" title="Record voice message">🎤</button>
+          <button class="circle-btn" id="sendBtn" title="Send">↑</button>
+        </div>
+        <div class="footer-note">MindCheck AI is a supportive wellness companion, not a substitute for professional medical advice.</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    const BOT_LOGO_SVG = `<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mcGradBot" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#6366F1"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#mcGradBot)"/><path d="M9 21.5H13.5L16.5 14L20.5 26L23.8 18.5L26 21.5H31" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="11.5" r="2.2" fill="#FFFFFF" fill-opacity="0.9"/></svg>`;
+
+    document.querySelectorAll(".eye-btn").forEach((btn) => {
+      btn.innerHTML = EYE_OPEN_SVG;
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.innerHTML = showing ? EYE_OPEN_SVG : EYE_OFF_SVG;
+      });
+    });
+
+    let authMode = "login";
+    let token = localStorage.getItem("mindcheck_token");
+    let currentUser = null;
+    let currentConvId = null;
+
+    const authView = document.getElementById("authView");
+    const appView = document.getElementById("appView");
+    const loginSignupSection = document.getElementById("loginSignupSection");
+    const forgotSection = document.getElementById("forgotSection");
+    const authSub = document.getElementById("authSub");
+
+    const tabLogin = document.getElementById("tabLogin");
+    const tabSignup = document.getElementById("tabSignup");
+    const nameField = document.getElementById("nameField");
+    const forgotLinkRow = document.getElementById("forgotLinkRow");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authMsg = document.getElementById("authMsg");
+    const authForm = document.getElementById("authForm");
+
+    const requestCodeForm = document.getElementById("requestCodeForm");
+    const confirmResetForm = document.getElementById("confirmResetForm");
+    const devCodeBox = document.getElementById("devCodeBox");
+    const devCodeVal = document.getElementById("devCodeVal");
+    const resetMsg = document.getElementById("resetMsg");
+
+    const sidebar = document.getElementById("sidebar");
+    const historyList = document.getElementById("historyList");
+    const chatScroll = document.getElementById("chatScroll");
+    const chatContainer = document.getElementById("chatContainer");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    function apiHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      };
+    }
+
+    tabLogin.addEventListener("click", () => {
+      authMode = "login";
+      tabLogin.classList.add("active");
+      tabSignup.classList.remove("active");
+      nameField.style.display = "none";
+      forgotLinkRow.style.display = "flex";
+      authSubmitBtn.textContent = "Log in";
+      authMsg.textContent = "";
+    });
+
+    tabSignup.addEventListener("click", () => {
+      authMode = "signup";
+      tabSignup.classList.add("active");
+      tabLogin.classList.remove("active");
+      nameField.style.display = "block";
+      forgotLinkRow.style.display = "none";
+      authSubmitBtn.textContent = "Create account";
+      authMsg.textContent = "";
+    });
+
+    document.getElementById("openForgotBtn").addEventListener("click", () => {
+      loginSignupSection.style.display = "none";
+      forgotSection.style.display = "block";
+      authSub.textContent = "Reset your password";
+      resetMsg.textContent = "";
+      devCodeBox.style.display = "none";
+      confirmResetForm.style.display = "none";
+      document.getElementById("resetEmail").value = document.getElementById("authEmail").value;
+    });
+
+    document.getElementById("backToLoginBtn").addEventListener("click", () => {
+      forgotSection.style.display = "none";
+      loginSignupSection.style.display = "block";
+      authSub.textContent = "Your private space to talk things through";
+      authMsg.textContent = "";
+    });
+
+    requestCodeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      resetMsg.textContent = "";
+      devCodeBox.style.display = "none";
+      const email = document.getElementById("resetEmail").value.trim();
+
+      try {
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not send reset code.");
+
+        resetMsg.className = "auth-msg success";
+        resetMsg.textContent = data.message;
+        if (data.dev_code) {
+          devCodeVal.textContent = data.dev_code;
+          devCodeBox.style.display = "block";
+        }
+        confirmResetForm.style.display = "block";
+      } catch (err) {
+        resetMsg.className = "auth-msg error";
+        resetMsg.textContent = err.message;
+      }
+    });
+
+    confirmResetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      resetMsg.textContent = "";
+      const email = document.getElementById("resetEmail").value.trim();
+      const code = document.getElementById("resetCode").value.trim();
+      const new_password = document.getElementById("resetNewPassword").value;
+
+      try {
+        const res = await fetch("/api/auth/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, code, new_password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not reset password.");
+
+        forgotSection.style.display = "none";
+        loginSignupSection.style.display = "block";
+        authSub.textContent = "Your private space to talk things through";
+        document.getElementById("authEmail").value = email;
+        document.getElementById("authPassword").value = "";
+        authMsg.className = "auth-msg success";
+        authMsg.textContent = data.message;
+      } catch (err) {
+        resetMsg.className = "auth-msg error";
+        resetMsg.textContent = err.message;
+      }
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authMsg.className = "auth-msg error";
+      authMsg.textContent = "";
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const name = document.getElementById("authName").value.trim();
+
+      const endpoint = authMode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+      const payload = authMode === "signup" ? { name, email, password } : { email, password };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Authentication failed.");
+
+        token = data.token;
+        currentUser = data.user;
+        localStorage.setItem("mindcheck_token", token);
+        enterApp();
+      } catch (err) {
+        authMsg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await fetch("/api/auth/logout", { method: "POST", headers: apiHeaders() });
+      } catch (_) {}
+      localStorage.removeItem("mindcheck_token");
+      token = null;
+      currentUser = null;
+      currentConvId = null;
+      appView.classList.remove("active");
+      authView.style.display = "flex";
+    });
+
+    async function checkSession() {
+      if (!token) return;
+      try {
+        const res = await fetch("/api/auth/me", { headers: apiHeaders() });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        currentUser = data.user;
+        enterApp();
+      } catch (_) {
+        localStorage.removeItem("mindcheck_token");
+        token = null;
+      }
+    }
+
+    async function enterApp() {
+      authView.style.display = "none";
+      appView.classList.add("active");
+      document.getElementById("userNameDisplay").textContent = currentUser.name;
+      await loadConversations();
+      renderEmptyState();
+    }
+
+    async function loadConversations() {
+      const res = await fetch("/api/conversations", { headers: apiHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      historyList.innerHTML = "";
+
+      for (const conv of data.conversations) {
+        const item = document.createElement("div");
+        item.className = "history-item" + (conv.id === currentConvId ? " active" : "");
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "history-title";
+        titleSpan.textContent = conv.title;
+        titleSpan.addEventListener("click", () => openConversation(conv.id));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.textContent = "🗑";
+        delBtn.title = "Delete chat";
+        delBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await fetch(`/api/conversations/${conv.id}`, { method: "DELETE", headers: apiHeaders() });
+          if (currentConvId === conv.id) {
+            currentConvId = null;
+            renderEmptyState();
+          }
+          await loadConversations();
+        });
+
+        item.appendChild(titleSpan);
+        item.appendChild(delBtn);
+        historyList.appendChild(item);
+      }
+    }
+
+    async function openConversation(convId) {
+      currentConvId = convId;
+      sidebar.classList.remove("open");
+      const res = await fetch(`/api/conversations/${convId}/messages`, { headers: apiHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      chatContainer.innerHTML = "";
+      for (const m of data.messages) {
+        appendMessage(m.content, m.role);
+      }
+      await loadConversations();
+    }
+
+    function renderEmptyState() {
+      chatContainer.innerHTML = `
+        <div class="empty-state">
+          <h2>How are you feeling today?</h2>
+          <p>Start a conversation anytime—type below or tap the mic to speak.</p>
+        </div>
+      `;
+    }
+
+    document.getElementById("newChatBtn").addEventListener("click", async () => {
+      currentConvId = null;
+      sidebar.classList.remove("open");
+      renderEmptyState();
+      await loadConversations();
+      msgInput.focus();
+    });
+
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+    });
+
+    function appendMessage(text, role) {
+      const empty = chatContainer.querySelector(".empty-state");
+      if (empty) empty.remove();
+
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      if (role === "assistant") {
+        const avatar = document.createElement("div");
+        avatar.className = "bot-avatar";
+        avatar.innerHTML = BOT_LOGO_SVG;
+        row.appendChild(avatar);
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+
+      chatContainer.appendChild(row);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      return bubble;
+    }
+
+    async function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      appendMessage(text, "user");
+      msgInput.value = "";
+      msgInput.style.height = "auto";
+      sendBtn.disabled = true;
+
+      const thinkingBubble = appendMessage("...", "assistant");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ message: text, conversation_id: currentConvId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Something went wrong.");
+
+        thinkingBubble.textContent = data.reply;
+        const isNew = currentConvId === null;
+        currentConvId = data.conversation_id;
+        if (isNew) await loadConversations();
+      } catch (err) {
+        thinkingBubble.textContent = "Sorry, I couldn't reach the server right now.";
+      } finally {
+        sendBtn.disabled = false;
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+        msgInput.focus();
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    msgInput.addEventListener("input", () => {
+      msgInput.style.height = "auto";
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 160) + "px";
+    });
+
+    // Universal Voice Recording (MediaRecorder -> /api/transcribe)
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let activeStream = null;
+    let isRecording = false;
+    let recTimer = null;
+    let recSeconds = 0;
+
+    function pickMimeType() {
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+      ];
+      for (const t of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+      }
+      return "";
+    }
+
+    micBtn.addEventListener("click", async () => {
+      if (isRecording) {
+        mediaRecorder.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        voiceStatus.textContent = "Microphone access is not supported in this browser.";
+        return;
+      }
+
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = pickMimeType();
+        mediaRecorder = mimeType
+          ? new MediaRecorder(activeStream, { mimeType })
+          : new MediaRecorder(activeStream);
+
+        audioChunks = [];
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          clearInterval(recTimer);
+          isRecording = false;
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "🎤";
+          if (activeStream) activeStream.getTracks().forEach((t) => t.stop());
+
+          const finalMime = mediaRecorder.mimeType || "audio/webm";
+          const ext = finalMime.includes("mp4") ? "m4a" : finalMime.includes("ogg") ? "ogg" : "webm";
+          const blob = new Blob(audioChunks, { type: finalMime });
+
+          if (blob.size < 500) {
+            voiceStatus.textContent = "";
+            return;
+          }
+
+          voiceStatus.style.color = "#9b9b9b";
+          voiceStatus.textContent = "Transcribing audio...";
+          micBtn.disabled = true;
+
+          try {
+            const formData = new FormData();
+            formData.append("audio", blob, `recording.${ext}`);
+            const res = await fetch("/api/transcribe", {
+              method: "POST",
+              headers: { "Authorization": `Bearer ${token}` },
+              body: formData,
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || "Transcription failed.");
+
+            if (data.text) {
+              msgInput.value = (msgInput.value ? msgInput.value + " " : "") + data.text;
+              msgInput.dispatchEvent(new Event("input"));
+              msgInput.focus();
+              voiceStatus.textContent = "";
+            } else {
+              voiceStatus.textContent = "Couldn't catch any speech—try speaking a bit closer.";
+            }
+          } catch (err) {
+            voiceStatus.style.color = "#f87171";
+            voiceStatus.textContent = err.message || "Voice transcription failed.";
+          } finally {
+            micBtn.disabled = false;
+          }
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recSeconds = 0;
+        micBtn.classList.add("recording");
+        micBtn.textContent = "⏹";
+        voiceStatus.style.color = "#f87171";
+        voiceStatus.textContent = "Recording... 0s (tap ⏹ when done)";
+        recTimer = setInterval(() => {
+          recSeconds += 1;
+          voiceStatus.textContent = `Recording... ${recSeconds}s (tap ⏹ when done)`;
+        }, 1000);
+      } catch (err) {
+        voiceStatus.style.color = "#f87171";
+        voiceStatus.textContent = "Microphone permission was denied.";
+      }
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>

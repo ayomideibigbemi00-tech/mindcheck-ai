@@ -1,0 +1,21 @@
+id,text,depression,anxiety,source
+83,I enjoyed listening to my favourite music on the way home.,0,0,synthetic
+84,I completed my reading assignment before the deadline.,0,0,synthetic
+16,I enjoyed learning a new skill today.,0,0,synthetic
+19,I'm looking forward to the school holidays.,0,0,synthetic
+96,I prepared my school materials for the coming week.,0,0,synthetic
+49,I keep wondering whether I will manage everything on my schedule.,0,1,synthetic
+41,I keep thinking about whether I prepared enough for my examination.,0,1,synthetic
+6,I keep worrying about what might happen during tomorrow's presentation.,0,1,synthetic
+44,I feel uneasy whenever I have an important deadline approaching.,0,1,synthetic
+54,I worry that I might disappoint people who depend on me.,0,1,synthetic
+27,Things I once enjoyed now seem less interesting to me.,1,0,synthetic
+35,It takes a lot of effort to get interested in my usual hobbies.,1,0,synthetic
+36,I have not been feeling as enthusiastic about my goals lately.,1,0,synthetic
+25,My usual hobbies have not been holding my attention lately.,1,0,synthetic
+33,"Even when something good happens, I do not feel very excited.",1,0,synthetic
+76,I struggle to enjoy my achievements because I keep worrying about what is next.,1,1,synthetic
+80,I have been less motivated and increasingly concerned about upcoming events.,1,1,synthetic
+78,I have little enthusiasm for my hobbies and worry about my future plans.,1,1,synthetic
+64,"My usual activities feel less enjoyable, and I keep thinking about possible problems.",1,1,synthetic
+77,I feel emotionally drained and keep thinking about everything that might go wrong.,1,1,synthetic

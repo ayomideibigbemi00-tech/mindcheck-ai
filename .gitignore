@@ -1,0 +1,5 @@
+.env
+mindcheck.db
+trained_distilbert/
+__pycache__/
+*.pyc
